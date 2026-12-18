@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Moonade 的个人博客。关于 Java 后端、本地 AI、个人项目和写代码时遇到的小问题。">
+<title>Moonade · 个人博客</title>
+<meta name="color-scheme" content="light dark">
+<script>
+(function () {
+  try {
+    var theme = localStorage.getItem("moonade-theme");
+    if (theme !== "dark" && theme !== "light") {
+      theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  } catch (err) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<style>
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --bg-alt: #f5f5f7;
+  --text: #1d1d1f; --text-secondary: #6e6e73; --text-on-dark-2: #a1a1a6;
+  --accent: #0066cc; --accent-on-dark: #2997ff;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --nav-bg: rgba(255, 255, 255, 0.8);
+  --toggle-track: #e8e8ed; --toggle-knob: #ffffff;
+  --tile-rose: linear-gradient(155deg, #fdeef4 0%, #f9e3ec 50%, #f5f5f7 100%);
+  --tile-cool: linear-gradient(155deg, #eef5ff 0%, #e2ecfc 50%, #f5f5f7 100%);
+  --tile-mist: linear-gradient(155deg, #f2f4f7 0%, #e9edf2 50%, #f5f5f7 100%);
+  --tile-mint: linear-gradient(155deg, #eafaf1 0%, #dcf3e7 50%, #f5f5f7 100%);
+  --tile-warm: linear-gradient(155deg, #fff4e8 0%, #ffe8d9 45%, #f5f5f7 100%);
+  --tile-sunset: linear-gradient(155deg, #fff0e8 0%, #ffe3e8 55%, #f5f5f7 100%);
+  --font: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --gutter: 20px;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000; --bg-alt: #161617;
+  --text: #f5f5f7; --text-secondary: #a1a1a6;
+  --accent: #2997ff;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --nav-bg: rgba(0, 0, 0, 0.8);
+  --toggle-track: #3a3a3c; --toggle-knob: #f5f5f7;
+  --tile-rose: linear-gradient(155deg, #2b2027 0%, #231a21 50%, #161617 100%);
+  --tile-cool: linear-gradient(155deg, #1d2430 0%, #182030 50%, #161617 100%);
+  --tile-mist: linear-gradient(155deg, #252528 0%, #202024 50%, #161617 100%);
+  --tile-mint: linear-gradient(155deg, #1b2b22 0%, #172720 50%, #161617 100%);
+  --tile-warm: linear-gradient(155deg, #2b211b 0%, #231c17 45%, #161617 100%);
+  --tile-sunset: linear-gradient(155deg, #2b201c 0%, #261b1f 55%, #161617 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.4; -webkit-font-smoothing: antialiased; }
+a { text-decoration: none; }
+.container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+
+.nav { position: sticky; top: 0; z-index: 100; background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hairline); }
+.nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 22px; height: 48px; display: flex; align-items: center; justify-content: space-between; }
+.nav-brand { font-size: 17px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+.nav-right { display: flex; align-items: center; gap: 34px; }
+.nav-links { display: flex; gap: 34px; list-style: none; }
+.nav-links a { font-size: 12px; color: var(--text); opacity: 0.8; }
+.nav-links a:hover { opacity: 1; }
+
+.theme-toggle { border: none; background: none; cursor: pointer; padding: 0; display: inline-flex; }
+.tt-track { display: inline-flex; width: 38px; height: 22px; border-radius: 999px; background: var(--toggle-track); align-items: center; padding: 2px; }
+.tt-knob { width: 18px; height: 18px; border-radius: 50%; background: var(--toggle-knob); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transform: translateX(0); }
+html[data-theme="dark"] .tt-knob { transform: translateX(16px); }
+
+.hero { text-align: center; padding: 72px 20px 60px; }
+.hero h1 { font-size: 80px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; }
+.hero .sub { font-size: 28px; margin-top: 10px; letter-spacing: -0.01em; }
+.hero .tile-links { justify-content: center; }
+.link-chevron { font-size: 19px; color: var(--accent); }
+.link-chevron:hover { text-decoration: underline; }
+.link-chevron::after { content: " \203A"; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+.tile { border-radius: 28px; min-height: 355px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 42px 28px; }
+.tile-glow-blue { background: radial-gradient(120% 95% at 50% 118%, rgba(88, 86, 214, 0.5) 0%, rgba(88, 86, 214, 0) 55%), radial-gradient(90% 70% at 85% -15%, rgba(41, 151, 255, 0.28) 0%, rgba(41, 151, 255, 0) 60%), #1d1d1f; }
+.tile-rose { background: var(--tile-rose); }
+.tile-cool { background: var(--tile-cool); }
+.tile-warm { background: var(--tile-warm); }
+.tile-sunset { background: var(--tile-sunset); }
+.tile-eyebrow { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.tile-glow-blue .tile-eyebrow, .tile-glow-green .tile-eyebrow { color: var(--text-on-dark-2); }
+.tile h2 { font-size: clamp(32px, 3.4vw, 46px); font-weight: 700; letter-spacing: -0.015em; line-height: 1.22; margin-top: 8px; }
+.tile .tile-sub { font-size: 21px; line-height: 1.38; color: var(--text); margin-top: 14px; max-width: 460px; letter-spacing: -0.01em; }
+.tile-glow-blue .tile-sub, .tile-glow-green .tile-sub { color: var(--text-on-dark-2); }
+.tile-links { display: flex; gap: 36px; margin-top: 20px; }
+.tile-glow-blue .link-chevron, .tile-glow-green .link-chevron { color: var(--accent-on-dark); }
+
+.section-head { text-align: center; padding: 96px 22px 48px; }
+.section-head h2 { font-size: 48px; font-weight: 700; letter-spacing: -0.015em; }
+.section-head p { font-size: 21px; color: var(--text-secondary); margin-top: 10px; }
+
+.posts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+a.post { border: 1px solid var(--hairline); border-radius: 24px; padding: 36px 36px 32px; display: flex; flex-direction: column; text-align: left; color: var(--text); }
+a.post:hover { border-color: var(--accent); }
+.post .post-tag { font-size: 13px; font-weight: 600; color: var(--accent); }
+.post h3 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; margin-top: 10px; }
+.post p { font-size: 17px; color: var(--text-secondary); line-height: 1.6; margin-top: 12px; }
+.post .post-cta { margin-top: 14px; }
+.post .post-cta .link-chevron { font-size: 15px; }
+
+
+
+.article { max-width: 760px; margin: 0 auto; padding: 64px 22px 96px; }
+.back-link { font-size: 17px; color: var(--accent); }
+.back-link::before { content: "\2039\00a0"; }
+.article .tag-line { margin-top: 32px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.article h1 { font-size: 52px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; margin-top: 8px; }
+.article .meta { font-size: 14px; color: var(--text-secondary); margin-top: 14px; }
+.article .body { margin-top: 40px; border-top: 1px solid var(--hairline); padding-top: 8px; }
+.article .body h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; margin: 36px 0 12px; }
+.article .body h2:first-child { margin-top: 0; }
+.article .body p { font-size: 19px; line-height: 1.7; margin-bottom: 16px; }
+.article .body ul { margin: 0 0 16px 22px; }
+.article .body li { font-size: 19px; line-height: 1.65; margin-bottom: 8px; }
+.article .foot { margin-top: 56px; border-top: 1px solid var(--hairline); padding-top: 24px; }
+
+.about { text-align: center; padding: 96px 22px; }
+.about h2 { font-size: 40px; font-weight: 700; letter-spacing: -0.015em; }
+.about p { font-size: 21px; color: var(--text-secondary); max-width: 640px; margin: 16px auto 0; line-height: 1.5; }
+
+.footer { padding: 40px 22px 24px; }
+.footer-inner { max-width: 1180px; margin: 0 auto; }
+.footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-bottom: 24px; }
+.footer-col h3 { font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 8px; }
+.footer-col a { font-size: 12px; color: var(--text-secondary); }
+.footer-col a:hover { color: var(--text); text-decoration: underline; }
+.footer-legal { border-top: 1px solid var(--hairline); padding-top: 16px; font-size: 12px; color: var(--text-secondary); }
+
+
+@media (max-width: 833px) {
+  .tiles { grid-template-columns: 1fr; }
+  .posts { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 48px; }
+  .hero .sub { font-size: 21px; }
+  .tile h2 { font-size: 32px; }
+
+  .section-head h2 { font-size: 32px; }
+  .article h1 { font-size: 36px; }
+  .article .body p, .article .body li { font-size: 17px; }
+  .footer-cols { grid-template-columns: repeat(2, 1fr); }
+  .nav-links, .nav-right { gap: 16px; }
+}
+
+
+html { scroll-padding-top: 60px; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.tile-glow-blue { color: #f5f5f7; }
+.tile-glow-blue .link-chevron { color: #9bd6ff; }
+.tile-glow-blue .tile-sub, .tile-glow-blue .tile-eyebrow { color: #d6d6dd; }
+.tile:not(.tile-glow-blue) .tile-eyebrow { color: var(--text); }
+.hero .sub, h1, h2, h3 { text-wrap: balance; }
+.tile h2, .post h3, .article h1 { line-height: 1.25; }
+.tile .tile-sub { max-width: 20em; font-size: 18px; line-height: 1.6; }
+.theme-toggle { padding-block: 10px; }
+.section-head { padding-bottom: 28px; }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 28px; }
+.filters button { cursor: pointer; font: inherit; font-size: 15px; color: var(--text); background: var(--bg-alt); border: none; border-radius: 22px; padding: 10px 18px; }
+.filters button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.post .post-cta { margin-top: auto; padding-top: 15px; }
+.about { margin-top: 64px; background: var(--bg-alt); }
+.about p { line-height: 1.7; font-size: 18px; }
+.footer-col a, .footer-col h3 { font-size: 14px; }
+.footer-legal, .article .foot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.footer-legal a, .article .foot a { color: var(--accent); }
+.article .meta { font-size: 20px; line-height: 1.6; }
+.article .body { padding-top: 32px; margin-top: 32px; }
+.article .body p { line-height: 1.85; }
+.article .body h2 { line-height: 1.35; }
+@media (max-width: 600px) {
+  :root { --gutter: 14px; }
+  .container { padding: 0 14px; }
+  .nav-inner { padding: 0 16px; }
+  .hero { padding: 58px 12px 48px; }
+  .hero .sub { font-size: 18px; }
+  .tile { min-height: 300px; padding: 35px 18px; border-radius: 22px; }
+  .tile h2 { font-size: clamp(25px, 7.5vw, 32px); }
+  .tile .tile-sub { font-size: 16px; }
+  .section-head, .about { padding-top: 56px; }
+  .section-head p { font-size: 17px; }
+  .filters { gap: 5px; }
+  .filters button { font-size: 13px; padding: 10px 8px; }
+  a.post { padding: 24px; border-radius: 20px; }
+  .post h3, .article .body h2 { font-size: 22px; }
+  .post p, .about p { font-size: 16px; }
+  .about { padding-bottom: 56px; }
+  .about h2 { font-size: 32px; }
+  .article { padding: 32px 20px 56px; }
+  .article h1 { font-size: 32px; }
+  .article .meta { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#home">Moonade</a>
+    <div class="nav-right">
+      <ul class="nav-links"><li><a href="#feature">精选</a></li><li><a href="#posts">文章</a></li><li><a href="#about">关于</a></li></ul>
+      <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="切换深浅色">
+        <span class="tt-track"><span class="tt-knob"></span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+
+<div id="view-home">
+  <header class="hero" id="home">
+    <h1>Moonade</h1>
+    <p class="sub">后端工程师。写代码，也折腾本地 AI。</p>
+    <div class="tile-links"><a class="link-chevron" href="#posts">读文章</a><a class="link-chevron" href="#about">关于我</a></div>
+  </header>
+  <main class="container">
+    <section class="tiles" id="feature" aria-label="精选文章">
+      <article class="tile tile-glow-blue">
+        <p class="tile-eyebrow">本地 AI</p>
+        <h2>35B 的模型，<br>跑在自己的 Mac 上。</h2>
+        <p class="tile-sub">48GB 统一内存，要分给模型、对话和正在写的代码。我是怎么取舍的？</p>
+        <div class="tile-links"><a class="link-chevron" href="#post/local-ai">看我的配置</a></div>
+      </article>
+      <article class="tile tile-rose">
+        <p class="tile-eyebrow">工程实践</p>
+        <h2>页面超时了，<br>还要再点一次吗？</h2>
+        <p class="tile-sub">从浏览器、网关到数据库，沿着一次请求，看看那几秒钟里发生了什么。</p>
+        <div class="tile-links"><a class="link-chevron" href="#post/timeout">读排障笔记</a></div>
+      </article>
+      <article class="tile tile-cool">
+        <p class="tile-eyebrow">个人项目</p>
+        <h2>把日常目标，<br>做成一场小冒险。</h2>
+        <p class="tile-sub">一个人也能玩，和朋友组队时只分享战斗进度。这个小游戏叫森友冒险。</p>
+        <div class="tile-links"><a class="link-chevron" href="#post/mori-quest">了解森友冒险</a></div>
+      </article>
+      <article class="tile tile-warm">
+        <p class="tile-eyebrow">工作方法</p>
+        <h2>给下一次排查，<br>留一句有用的话。</h2>
+        <p class="tile-sub">有些改动试过，有些又撤回了。过几个月再看，怎么知道哪条笔记还有效？</p>
+        <div class="tile-links"><a class="link-chevron" href="#post/notes">读我的整理方法</a></div>
+      </article>
+    </section>
+    <section id="posts" aria-labelledby="posts-title">
+      <div class="section-head">
+        <h2 id="posts-title">文章</h2>
+        <p>从一段代码，到一个能用的小工具。</p>
+      </div>
+      <div class="filters" role="group" aria-label="按主题筛选">
+        <button type="button" aria-pressed="true" data-category="">全部</button>
+        <button type="button" aria-pressed="false" data-category="本地 AI">本地 AI</button>
+        <button type="button" aria-pressed="false" data-category="工程实践">工程实践</button>
+        <button type="button" aria-pressed="false" data-category="个人项目">个人项目</button>
+        <button type="button" aria-pressed="false" data-category="工作方法">工作方法</button>
+      </div>
+      <div class="posts">
+        <a class="post" id="card-local-ai" href="#post/local-ai">
+          <span class="post-tag">本地 AI</span>
+          <h3>用 48GB 的 Mac 跑 35B 模型</h3>
+          <p>一段代码从提问到通过测试要等多久？这是我比较本地模型时，最想知道的数字。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-timeout" href="#post/timeout">
+          <span class="post-tag">工程实践</span>
+          <h3>请求超时了，保存成功了吗？</h3>
+          <p>页面已经提示失败，后端却可能还在写入。先别点第二次，看看是哪一层停止了等待。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-waterreminder" href="#post/waterreminder">
+          <span class="post-tag">个人项目</span>
+          <h3>WaterReminder：喝杯水，需要提醒几次？</h3>
+          <p>我给 Windows 做了一个喝水提醒工具。最费心的部分是消息没送到时，程序应该怎么办。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-ai-contract" href="#post/ai-contract">
+          <span class="post-tag">工作方法</span>
+          <h3>我给编程助手写的几条约定</h3>
+          <p>一条“先别改”的约定，往往比一大段角色设定更有用。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-report-design" href="#post/report-design">
+          <span class="post-tag">本地 AI</span>
+          <h3>让模型读懂问题，让程序算出答案</h3>
+          <p>一句“上个月比前一个月怎么样”，里面藏着指标、时间范围和比较方式。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-message-details" href="#post/message-details">
+          <span class="post-tag">工程实践</span>
+          <h3>一条消息里的第二行</h3>
+          <p>有个明细处理问题，只有把两条不同的数据放在一起，才容易看出来。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-mori-quest" href="#post/mori-quest">
+          <span class="post-tag">个人项目</span>
+          <h3>森友冒险：把日常目标装进小游戏</h3>
+          <p>我想从手机主屏幕打开一场小冒险，自己完成目标，也能和远方的朋友一起打首领。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-evidence" href="#post/evidence">
+          <span class="post-tag">工作方法</span>
+          <h3>“页面能打开”这句话能证明什么？</h3>
+          <p>看到列表里有数据，离确认真实后端可用，还有几步。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-small-models" href="#post/small-models">
+          <span class="post-tag">本地 AI</span>
+          <h3>7B 模型，该让它负责哪一步？</h3>
+          <p>让一个小模型从几个选项里挑答案，和让它从头编一个答案，是两种难度。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-release" href="#post/release">
+          <span class="post-tag">工程实践</span>
+          <h3>改了消息格式，谁应该先上线？</h3>
+          <p>只看自己这边能不能发出去，很容易漏掉还在读旧消息的另一端。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-paper-first" href="#post/paper-first">
+          <span class="post-tag">个人项目</span>
+          <h3>我的量化实验，先留在模拟盘</h3>
+          <p>写一个会下单的程序之前，我更想知道：哪些情况下，它一定不会下单？</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-notes" href="#post/notes">
+          <span class="post-tag">工作方法</span>
+          <h3>给旧笔记加一个保质期</h3>
+          <p>一条当时正确的结论，几个月后可能刚好把人带到错误的方向。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-manuals" href="#post/manuals">
+          <span class="post-tag">本地 AI</span>
+          <h3>问一本手册，先看封面</h3>
+          <p>检索出来的段落读起来很像答案，但它说的是不是手里这台设备？</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-runtime" href="#post/runtime">
+          <span class="post-tag">工程实践</span>
+          <h3>改了前端配置，怎么还是旧页面？</h3>
+          <p>从浏览器实际收到的内容查起，沿着构建和发布过程往回找。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-devices" href="#post/devices">
+          <span class="post-tag">个人项目</span>
+          <h3>写代码、跑模型和玩游戏，我分开来</h3>
+          <p>MacBook Pro、Windows 台式机和 Steam Deck OLED，各有一件我最愿意交给它做的事。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+        <a class="post" id="card-handoff" href="#post/handoff">
+          <span class="post-tag">工作方法</span>
+          <h3>换一个 AI 助手，交接什么？</h3>
+          <p>一段短而准确的任务说明，往往比把整个聊天记录搬过去更有用。</p>
+          <span class="post-cta"><span class="link-chevron">阅读全文</span></span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <section class="about" id="about">
+    <h2>你好，我是 Moonade。</h2>
+    <p>我主要用 Java 和 Spring Boot 写后端，日常和 MyBatis、Redis、RocketMQ 打交道。需要做界面时用 Vue，写小工具也用 Python 和 Lua。</p>
+    <p>离开工作里的代码，我喜欢在 Mac 上跑大模型，给自己做喝水提醒，或者把日常目标设计成一场能和朋友组队的游戏。</p>
+    <p>这里写我做过的项目和排查问题的过程。讲工程细节时，我会换成购物清单、阅读记录这样的小例子，让问题更容易复现。</p>
+  </section>
+</div>
+<main id="view-articles" hidden>
+  <article class="article" id="post-local-ai" hidden>
+    <a class="back-link" href="#card-local-ai">返回文章列表</a>
+    <p class="tag-line">本地 AI</p>
+    <h1 tabindex="-1">用 48GB 的 Mac 跑 35B 模型</h1>
+    <p class="meta">一段代码从提问到通过测试要等多久？这是我比较本地模型时，最想知道的数字。</p>
+    <div class="body">
+      <h2>我的这套组合</h2>
+      <p>我在一台配有 48GB 统一内存的 MacBook Pro 上跑 Qwen4-35B-A3B。Splash 负责推理，Magpie 给不同的编码工具提供统一入口。这样换一个编辑器，不用再装一份模型。</p>
+      <h2>内存都用在哪里</h2>
+      <p>加载权重只是第一步。对话变长，推理框架还要保存前面内容的计算结果，也就是 KV 缓存。打开的应用、并发会话和草稿模型也要分内存。看着权重文件的大小去选模型，很容易把写代码时的浏览器和 IDE 忘了。</p>
+      <h2>我试过的两个办法</h2>
+      <p>我用 NVFP4 压缩 KV 缓存，在单并发配置下试过 512K 上下文窗口。窗口能开到这个长度，不代表塞满以后每一处细节都能被准确找回。DFlash2 做的是另一件事：先给出一小段候选内容，再由主模型检查。它能省多少时间，得看候选内容有多少能被接受。</p>
+      <h2>换模型前，我会怎么比</h2>
+      <p>取同一份代码、同一道修改题和同一组测试。分开记首次响应、生成耗时和返工次数，再看多久能得到通过测试的补丁。如果一个模型输出很快，却要多解释两轮需求，我还是会选那个一次改对的。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-local-ai">返回列表</a><a href="#post/report-design">延伸阅读：让模型读懂问题，让程序算出答案</a></div>
+  </article>
+  <article class="article" id="post-timeout" hidden>
+    <a class="back-link" href="#card-timeout">返回文章列表</a>
+    <p class="tag-line">工程实践</p>
+    <h1 tabindex="-1">请求超时了，保存成功了吗？</h1>
+    <p class="meta">页面已经提示失败，后端却可能还在写入。先别点第二次，看看是哪一层停止了等待。</p>
+    <div class="body">
+      <h2>两个看起来一样的错误</h2>
+      <p>在前端看到 Axios 的超时提示，先查客户端等了多久、有没有拿到 HTTP 响应。如果拿到的是 504，说明有网关或代理等上游响应超时。两者对应的排查位置不同，也都不能单凭这一条消息判断写入是否成功。</p>
+      <h2>把三只钟对上</h2>
+      <p>举个例子：页面等十秒就放弃，服务在第十二秒完成写入。对页面来说，这次请求失败了；对数据库来说，数据已经保存。把浏览器的发送时间、网关的记录和后端完成时间按同一请求串起来，才能看清这两秒的差距。</p>
+      <h2>再试一次之前</h2>
+      <p>先查这次操作有没有结果。对于允许重复提交的场景，可以让同一次操作携带稳定的业务标识，由服务端识别重复请求。如果任务本来就很慢，返回任务编号、让页面查询进度，比单纯延长等待时间更容易向用户解释。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-timeout">返回列表</a><a href="#post/message-details">延伸阅读：一条消息里的第二行</a></div>
+  </article>
+  <article class="article" id="post-waterreminder" hidden>
+    <a class="back-link" href="#card-waterreminder">返回文章列表</a>
+    <p class="tag-line">个人项目</p>
+    <h1 tabindex="-1">WaterReminder：喝杯水，需要提醒几次？</h1>
+    <p class="meta">我给 Windows 做了一个喝水提醒工具。最费心的部分是消息没送到时，程序应该怎么办。</p>
+    <div class="body">
+      <h2>先尊重用户的选择</h2>
+      <p>我把提醒分成自动模式和指定通道两种。自动模式下，微信通道明确失败，才会尝试一次备用推送。选了只用微信，就停在微信，不因为程序觉得另一条路更稳而改掉用户的决定。</p>
+      <h2>安静地待在托盘里</h2>
+      <p>桌面端用 WPF 和 .NET 8。窗口隐藏后，界面不再轮询，托盘保留自己的检查节奏。如果连续几次都没有新状态，就拉长检查间隔。喝水提醒这种小工具，不值得一直让电脑忙着问同一个问题。</p>
+      <h2>限流也要说清楚</h2>
+      <p>遇到服务端限流，我希望看到明确提示。悄悄重试可能让下一次请求也失败，而一个看似正常的绿色状态会让我误以为消息已经送到。服务接受了请求、消息送达、用户喝了水，是三件不同的事。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-waterreminder">返回列表</a><a href="#post/mori-quest">延伸阅读：森友冒险：把日常目标装进小游戏</a></div>
+  </article>
+  <article class="article" id="post-ai-contract" hidden>
+    <a class="back-link" href="#card-ai-contract">返回文章列表</a>
+    <p class="tag-line">工作方法</p>
+    <h1 tabindex="-1">我给编程助手写的几条约定</h1>
+    <p class="meta">一条“先别改”的约定，往往比一大段角色设定更有用。</p>
+    <div class="body">
+      <h2>动手前先说改哪里</h2>
+      <p>我常在 Java、Vue 和脚本之间切换。面对一句“页面有问题”，助手最好先说清它正在看哪个项目，准备改哪一层。方向错了，即便代码能编译，得到的也可能是另一份应用。</p>
+      <h2>把边界写成能执行的话</h2>
+      <p>与其说“谨慎一些”，我更喜欢写成“先找原因，优先保留现有数据；不要顺手部署，不要清理无关文件”。排查阶段需要一次改动时，也要能说清楚，出现什么结果就把它撤回。</p>
+      <h2>我希望收到的交付说明</h2>
+      <p>例如：“改了日期筛选的边界处理。跨月用例已通过，尚未在浏览器验证。”这句话很短，但下一步该做什么很清楚。它还给我留了一个判断：到现在为止，哪些结果值得信任。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-ai-contract">返回列表</a><a href="#post/evidence">延伸阅读：“页面能打开”这句话能证明什么？</a></div>
+  </article>
+  <article class="article" id="post-report-design" hidden>
+    <a class="back-link" href="#card-report-design">返回文章列表</a>
+    <p class="tag-line">本地 AI</p>
+    <h1 tabindex="-1">让模型读懂问题，让程序算出答案</h1>
+    <p class="meta">一句“上个月比前一个月怎么样”，里面藏着指标、时间范围和比较方式。</p>
+    <div class="body">
+      <h2>先问缺了什么</h2>
+      <p>以个人阅读记录为例。问“上个月读得多吗”，可以指读完的书、阅读页数，也可以指投入的时间。如果没说清楚，模型第一件事应该是把这些选择摆出来。</p>
+      <h2>把问题拆成能检查的部分</h2>
+      <p>假设选了阅读时间，模型只要整理出指标、日期范围和比较方式。程序再检查这些选项是否支持，按统一的日历边界去查数据。能查哪些内容取决于当前用户的权限，不取决于模型生成了什么句子。</p>
+      <h2>空白处别急着填零</h2>
+      <p>上个月有完整记录，前一个月有几天忘了记录，这时候算出精确的增长率反而容易误导。图表应当标出缺失的日期，让人知道依据在哪里。如果基期是零，直接给两期数值比硬算百分比更清楚。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-report-design">返回列表</a><a href="#post/small-models">延伸阅读：7B 模型，该让它负责哪一步？</a></div>
+  </article>
+  <article class="article" id="post-message-details" hidden>
+    <a class="back-link" href="#card-message-details">返回文章列表</a>
+    <p class="tag-line">工程实践</p>
+    <h1 tabindex="-1">一条消息里的第二行</h1>
+    <p class="meta">有个明细处理问题，只有把两条不同的数据放在一起，才容易看出来。</p>
+    <div class="body">
+      <h2>一行数据也能让错误通过</h2>
+      <p>我排查过一次消息处理中的明细取值错误：程序明明在逐行处理，取值时却一直读外层对象。只有一行，或者几行内容刚好相同，结果看起来都很合理。</p>
+      <h2>换一个购物清单的例子</h2>
+      <p>假设清单标题是“周末采购”，第一行是两颗苹果，第二行是一盒牛奶。标题可以从清单上读一次；商品名、数量和单位要从当前行读。如果只验证一共生成两行，“两颗苹果、两颗苹果”也能通过测试。</p>
+      <h2>我会怎样留住这个测试</h2>
+      <p>先核对每行的标识和字段，再把输入顺序对调一次。如果业务不依赖顺序，同一件商品在两次处理后应当仍有相同的数量。最后再测试其中一行缺少可选备注时，不会继承上一行的内容。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-message-details">返回列表</a><a href="#post/release">延伸阅读：改了消息格式，谁应该先上线？</a></div>
+  </article>
+  <article class="article" id="post-mori-quest" hidden>
+    <a class="back-link" href="#card-mori-quest">返回文章列表</a>
+    <p class="tag-line">个人项目</p>
+    <h1 tabindex="-1">森友冒险：把日常目标装进小游戏</h1>
+    <p class="meta">我想从手机主屏幕打开一场小冒险，自己完成目标，也能和远方的朋友一起打首领。</p>
+    <div class="body">
+      <h2>先让一个人也能玩</h2>
+      <p>森友冒险的个人目标保存在手机本地。打开主屏幕上的入口就能看自己的进度，不需要为了记下一件小事，先等另一个人上线。</p>
+      <h2>组队时只共享战斗</h2>
+      <p>我把实时组队做成了独立的一部分。朋友通过邀请加入，同步的是队伍成员、首领血量和战斗进度。两个人一起玩，不等于需要交换各自完整的生活清单。</p>
+      <h2>本地保存也有代价</h2>
+      <p>换手机时，本地数据不会因为打开同一个页面就自动回来。后续如果要继续做这个项目，我会优先考虑让玩家自己导出和恢复进度。目前我把它当作个人项目记录，不是一个持续运营的在线服务。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-mori-quest">返回列表</a><a href="#post/paper-first">延伸阅读：我的量化实验，先留在模拟盘</a></div>
+  </article>
+  <article class="article" id="post-evidence" hidden>
+    <a class="back-link" href="#card-evidence">返回文章列表</a>
+    <p class="tag-line">工作方法</p>
+    <h1 tabindex="-1">“页面能打开”这句话能证明什么？</h1>
+    <p class="meta">看到列表里有数据，离确认真实后端可用，还有几步。</p>
+    <div class="body">
+      <h2>我最容易信错的一张图</h2>
+      <p>页面完整、列表有值、按钮也能点。光看截图，很难知道它读的是示例数据、本地缓存，还是刚从后端取回的结果。这里最容易被省略的词是“来自哪里”。</p>
+      <h2>一次操作，一条证据链</h2>
+      <p>在测试环境里换一个容易识别的筛选条件。先看页面有没有发出请求，再看目标服务有没有处理这次请求，最后核对返回内容和界面变化。如果没有发出请求，先查缓存或前端逻辑，不用急着去调数据库。</p>
+      <h2>把结论停在验证过的地方</h2>
+      <p>单元测试可以证明某个计算规则。浏览器操作能证明这条交互在当前环境里走得通。即便两项都通过，也不代表发布后的配置和数据已经核对过。我会把最后这件事单独列出来。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-evidence">返回列表</a><a href="#post/notes">延伸阅读：给旧笔记加一个保质期</a></div>
+  </article>
+  <article class="article" id="post-small-models" hidden>
+    <a class="back-link" href="#card-small-models">返回文章列表</a>
+    <p class="tag-line">本地 AI</p>
+    <h1 tabindex="-1">7B 模型，该让它负责哪一步？</h1>
+    <p class="meta">让一个小模型从几个选项里挑答案，和让它从头编一个答案，是两种难度。</p>
+    <div class="body">
+      <h2>先把工作拆开</h2>
+      <p>比如对助手说：“帮我看看前几天的记录。”这句话里，“看看”是查询，“前几天”需要一个时间范围，“记录”可能还要追问类型。哪一部分没说清楚，应该在查数据之前就发现。</p>
+      <h2>给出一个有限的选择</h2>
+      <p>如果用户想找某个页面，先由程序列出当前可用的选项，再让模型解释哪个更接近用户的描述。两个都可能时，把两个入口给用户选；都不相关时，允许它说没找到。页面地址不需要模型凭记忆生成。</p>
+      <h2>先看模型收到了什么</h2>
+      <p>上一轮用户已经选了时间，这一轮结果却完全不对。我会先看送给模型的内容里有没有上一轮的选择，再看它有没有理解。没传过去的信息，换更大的模型也只能猜。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-small-models">返回列表</a><a href="#post/manuals">延伸阅读：问一本手册，先看封面</a></div>
+  </article>
+  <article class="article" id="post-release" hidden>
+    <a class="back-link" href="#card-release">返回文章列表</a>
+    <p class="tag-line">工程实践</p>
+    <h1 tabindex="-1">改了消息格式，谁应该先上线？</h1>
+    <p class="meta">只看自己这边能不能发出去，很容易漏掉还在读旧消息的另一端。</p>
+    <div class="body">
+      <h2>从接收方往回想</h2>
+      <p>假设一个阅读应用要把阅读时长从分钟改为秒。直接保留原字段名、只改单位，最危险的是大家都不报错，统计图却突然放大了六十倍。</p>
+      <h2>给两个版本一点重叠时间</h2>
+      <p>我会先让接收方同时认识两种表示，优先读取明确标注为秒的新字段，缺失时再把旧值换算成秒。等接收方都升级，再让发送方提供新值。缺失和零也要分开处理，零秒同样是合法值。</p>
+      <h2>别忘了路上的旧消息</h2>
+      <p>上线以后还有积压消息、离线客户端和延迟任务。用一条旧样例和一条新样例分别走完整条链路，检查最终展示的时长是否一致。确定旧数据不再到达、回退方案也不依赖旧字段之后，再删兼容逻辑。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-release">返回列表</a><a href="#post/runtime">延伸阅读：改了前端配置，怎么还是旧页面？</a></div>
+  </article>
+  <article class="article" id="post-paper-first" hidden>
+    <a class="back-link" href="#card-paper-first">返回文章列表</a>
+    <p class="tag-line">个人项目</p>
+    <h1 tabindex="-1">我的量化实验，先留在模拟盘</h1>
+    <p class="meta">写一个会下单的程序之前，我更想知道：哪些情况下，它一定不会下单？</p>
+    <div class="body">
+      <h2>先限定研究范围</h2>
+      <p>这套个人实验围绕 ETF 展开。我把历史回测、风险检查、模拟交易和结果记录分开。回测可以用来比较想法，但回测曲线不能告诉我，真实成交会落在什么位置。</p>
+      <h2>把最后一份数据留到最后</h2>
+      <p>看过结果就调一次参数，做很多轮之后，所谓的测试集也参与了训练。更可靠的做法是单独留出一段数据，等规则定下来再看，同时保留失败的实验记录。这样才知道，最后那条好看的曲线是在多少次尝试里选出来的。</p>
+      <h2>默认不执行</h2>
+      <p>试运行只写记录。即便将来要切换运行方式，也应该分别确认配置和当次操作的意图，并能随时停止。这个项目目前只记录研究和模拟方案，我没有用它做实盘验证，也不把它当作投资建议。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-paper-first">返回列表</a><a href="#post/devices">延伸阅读：写代码、跑模型和玩游戏，我分开来</a></div>
+  </article>
+  <article class="article" id="post-notes" hidden>
+    <a class="back-link" href="#card-notes">返回文章列表</a>
+    <p class="tag-line">工作方法</p>
+    <h1 tabindex="-1">给旧笔记加一个保质期</h1>
+    <p class="meta">一条当时正确的结论，几个月后可能刚好把人带到错误的方向。</p>
+    <div class="body">
+      <h2>有效过，不等于还有效</h2>
+      <p>有时候为了定位问题，会临时调整一项设置。试完以后已经还原，留下来的笔记却只有一句“这样就好了”。下次翻到，很容易把一次实验当成今天的配置。</p>
+      <h2>我用三个标记</h2>
+      <p>“已核对”后面写明日期和依据。“历史记录”表示只在旧笔记里见过。“已失效”则补一句原因，例如方案被撤回，或者新版本已经改变了行为。这样不必为了保持整洁，把当年为什么这么做也一起删掉。</p>
+      <h2>一条能用的记录</h2>
+      <p>比如：“调长等待时间后，页面不再提前提示失败；随后恢复原值。服务处理耗时没有变。”下次看到这句话，我就知道该继续查服务为什么慢，而不是把同一个实验再做一遍。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-notes">返回列表</a><a href="#post/handoff">延伸阅读：换一个 AI 助手，交接什么？</a></div>
+  </article>
+  <article class="article" id="post-manuals" hidden>
+    <a class="back-link" href="#card-manuals">返回文章列表</a>
+    <p class="tag-line">本地 AI</p>
+    <h1 tabindex="-1">问一本手册，先看封面</h1>
+    <p class="meta">检索出来的段落读起来很像答案，但它说的是不是手里这台设备？</p>
+    <div class="body">
+      <h2>同系列也可能不同</h2>
+      <p>以家用路由器为例，同一个系列下可能有多个硬件版本。只按产品名搜索，排在前面的那一段文字即便完全出自原文，也不一定适用于当前版本。</p>
+      <h2>先选材料，再组织回答</h2>
+      <p>我会先让用户确认型号和版本，把检索范围缩到匹配的手册里。找不到对应版本时，直接说明差了什么。生成答案时把标题、章节和可核对的原句放在一起，这样遇到歧义就可以回到原文。</p>
+      <h2>手册回答不了现在的状态</h2>
+      <p>文档能说明一个指示灯通常代表什么，却不知道你面前这盏灯现在有没有亮。遇到“它现在正常吗”这种问题，还需要当前观察或测量结果。把这一步交还给人，比拿相似段落填空更有用。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-manuals">返回列表</a><a href="#post/local-ai">延伸阅读：用 48GB 的 Mac 跑 35B 模型</a></div>
+  </article>
+  <article class="article" id="post-runtime" hidden>
+    <a class="back-link" href="#card-runtime">返回文章列表</a>
+    <p class="tag-line">工程实践</p>
+    <h1 tabindex="-1">改了前端配置，怎么还是旧页面？</h1>
+    <p class="meta">从浏览器实际收到的内容查起，沿着构建和发布过程往回找。</p>
+    <div class="body">
+      <h2>先看拿到的版本</h2>
+      <p>源码里改过一行，不代表用户手里的页面也改了。我会先看浏览器加载了哪一份 HTML、它引用了哪个资源文件，再和预期发布的产物对照。文件不一致，就先别花时间调业务逻辑。</p>
+      <h2>分清两个时刻</h2>
+      <p>有些配置在打包时就被写进脚本，之后改运行环境不会让脚本自动变化。有些在页面打开后才读取。弄清楚它属于哪一种，才能判断要重新构建，还是要检查浏览器拿到的配置。</p>
+      <h2>留一个干净的对照</h2>
+      <p>可以在新的浏览器配置里打开同一页面，对比两个环境加载的资源和请求结果。如果新环境正常，再逐项看缓存和本地设置。直接清空所有数据也许能恢复页面，却会抹掉解释原因的线索。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-runtime">返回列表</a><a href="#post/timeout">延伸阅读：请求超时了，保存成功了吗？</a></div>
+  </article>
+  <article class="article" id="post-devices" hidden>
+    <a class="back-link" href="#card-devices">返回文章列表</a>
+    <p class="tag-line">个人项目</p>
+    <h1 tabindex="-1">写代码、跑模型和玩游戏，我分开来</h1>
+    <p class="meta">MacBook Pro、Windows 台式机和 Steam Deck OLED，各有一件我最愿意交给它做的事。</p>
+    <div class="body">
+      <h2>Mac 上的本地推理</h2>
+      <p>我用 MacBook Pro 写代码、整理笔记和跑模型。选模型时要给编辑器和浏览器留出内存，因为真正需要助手的时候，这些应用通常也都开着。</p>
+      <h2>桌面端的另一种工作</h2>
+      <p>Windows 台式机上有 WSL2 和 Docker，也用来开发桌面应用。像喝水提醒这样的小工具，窗口收起来以后托盘是否还在更新，还是得回到真正的桌面环境里看一眼。</p>
+      <h2>离开书桌以后</h2>
+      <p>Steam Deck OLED 就留给游戏。把事情分给不同的设备以后，最需要想清楚的反倒是哪些内容要带走。代码可以跟着版本走，正在用的本地设置、临时文件和聊天上下文，不必每样都复制一份。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-devices">返回列表</a><a href="#post/waterreminder">延伸阅读：WaterReminder：喝杯水，需要提醒几次？</a></div>
+  </article>
+  <article class="article" id="post-handoff" hidden>
+    <a class="back-link" href="#card-handoff">返回文章列表</a>
+    <p class="tag-line">工作方法</p>
+    <h1 tabindex="-1">换一个 AI 助手，交接什么？</h1>
+    <p class="meta">一段短而准确的任务说明，往往比把整个聊天记录搬过去更有用。</p>
+    <div class="body">
+      <h2>先写下一步的目标</h2>
+      <p>如果下一步只是修复日期筛选，就写清楚哪个日期边界不对、预期应该显示什么。上一轮讨论过的配色和按钮位置不必再放进来。任务范围越具体，助手越容易知道在哪停下。</p>
+      <h2>把尝试和结果分开</h2>
+      <p>我会分别列出已确认的事实、试过又撤销的方案、还没做的验证。比如：“本月第一天的筛选已经通过单元测试，跨年场景还没测。不要改日期显示格式。”这比一句“差不多了，继续”更方便接手。</p>
+      <h2>怎样知道交接完成了</h2>
+      <p>让接手的人复述当前目标，再确认它看到的确实是那份文件，能从上次留下的测试用例开始。收到文字只代表消息送到了，真正能继续工作，才算交接完成。</p>
+    </div>
+    <div class="foot"><a class="back-link" href="#card-handoff">返回列表</a><a href="#post/ai-contract">延伸阅读：我给编程助手写的几条约定</a></div>
+  </article>
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div class="footer-col"><h3>本地 AI</h3><ul>
+        <li><a href="#post/local-ai">用 48GB 的 Mac 跑 35B 模型</a></li>
+        <li><a href="#post/report-design">让模型读懂问题，让程序算出答案</a></li>
+        <li><a href="#post/small-models">7B 模型，该让它负责哪一步？</a></li>
+        <li><a href="#post/manuals">问一本手册，先看封面</a></li>
+      </ul></div>
+      <div class="footer-col"><h3>工程实践</h3><ul>
+        <li><a href="#post/timeout">请求超时了，保存成功了吗？</a></li>
+        <li><a href="#post/message-details">一条消息里的第二行</a></li>
+        <li><a href="#post/release">改了消息格式，谁应该先上线？</a></li>
+        <li><a href="#post/runtime">改了前端配置，怎么还是旧页面？</a></li>
+      </ul></div>
+      <div class="footer-col"><h3>个人项目</h3><ul>
+        <li><a href="#post/waterreminder">WaterReminder：喝杯水，需要提醒几次？</a></li>
+        <li><a href="#post/mori-quest">森友冒险：把日常目标装进小游戏</a></li>
+        <li><a href="#post/paper-first">我的量化实验，先留在模拟盘</a></li>
+        <li><a href="#post/devices">写代码、跑模型和玩游戏，我分开来</a></li>
+      </ul></div>
+      <div class="footer-col"><h3>工作方法</h3><ul>
+        <li><a href="#post/ai-contract">我给编程助手写的几条约定</a></li>
+        <li><a href="#post/evidence">“页面能打开”这句话能证明什么？</a></li>
+        <li><a href="#post/notes">给旧笔记加一个保质期</a></li>
+        <li><a href="#post/handoff">换一个 AI 助手，交接什么？</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-legal"><span>© 2026 Moonade</span><a href="#home">返回首页</a></div>
+  </div>
+</footer>
+<script>
+(function () {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    toggle.setAttribute('aria-checked', String(theme === 'dark'));
+  }
+  applyTheme(root.dataset.theme);
+  toggle.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('moonade-theme', next); } catch (error) {}
+  });
+
+  const home = document.getElementById('view-home');
+  const reader = document.getElementById('view-articles');
+  const articles = reader.querySelectorAll('.article');
+  const cards = home.querySelectorAll('.post');
+  const filters = home.querySelectorAll('.filters button');
+  const siteTitle = document.title;
+  function filterBy(category) {
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
+    cards.forEach(card => {
+      card.hidden = !!category && card.querySelector('.post-tag').textContent !== category;
+    });
+  }
+  filters.forEach(button => button.addEventListener('click', () => filterBy(button.dataset.category)));
+
+  function route() {
+    const hash = location.hash.slice(1);
+    const match = /^post\/([a-z0-9-]+)$/.exec(hash);
+    const article = match && document.getElementById('post-' + match[1]);
+    home.hidden = !!article;
+    reader.hidden = !article;
+    articles.forEach(entry => { entry.hidden = entry !== article; });
+    if (article) {
+      const heading = article.querySelector('h1');
+      document.title = heading.textContent + ' · Moonade';
+      heading.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      return;
+    }
+    document.title = siteTitle;
+    const anchor = document.getElementById(hash);
+    if (anchor && home.contains(anchor) && hash !== 'home') {
+      if (anchor.classList.contains('post') && anchor.hidden) filterBy('');
+      anchor.scrollIntoView();
+      if (anchor.classList.contains('post')) anchor.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
